@@ -1,0 +1,54 @@
+name: Check Tidy
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  tidy:
+    name: Check Tidy (clang-tidy)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install Clang and clang-tidy
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang clang-tidy
+
+      - name: Configure with Clang
+        run: cmake --preset debug -DCMAKE_CXX_COMPILER=clang++
+
+      - name: Build orlando runtime and generate its PCH
+        run: cmake --build --preset debug --target orlando_runtime --parallel
+
+      - name: Run clang-tidy on project sources
+        run: |
+          if [ -z "$(find runtime/src -type f \( -name '*.c' -o -name '*.cc' -o -name '*.cxx' -o -name '*.cpp' \) -print -quit)" ]; then
+            echo "No C/C++ source files found to analyze."
+            exit 0
+          fi
+          run-clang-tidy \
+            -p out/debug \
+            -j "$(nproc)" \
+            -header-filter="^${{ github.workspace }}/runtime/(include|src)/.*" \
+            "^${{ github.workspace }}/runtime/src/.*"
