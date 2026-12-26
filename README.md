@@ -110,6 +110,17 @@ int main()
 | :--- | :--- |
 | (없음) | (없음) |
 
+## 레퍼런스
+
+**orlando**는 다음과 같은 프로젝트에서 크고 작은 영감을 받았습니다.
+
+| 프로젝트 | 참고 내용 |
+| :--- | :--- |
+| **[Abseil](https://github.com/abseil/abseil-cpp)** | 컴파일러·속성 감지 및 최적화 힌트 매크로 |
+| **[bx](https://github.com/bkaradzic/bx)** | 크로스 플랫폼 감지, 설정, 유틸리티 매크로 구조 |
+| **[EABase](https://github.com/electronicarts/EABase)** | 게임 라이브러리용 플랫폼·컴파일러 추상화 |
+| **[ETL](https://github.com/ETLCPP/etl)** | 프로파일 기반 환경 설정 패턴 |
+
 ## 라이선스
 
 **orlando**는 MIT 라이선스를 준수합니다 - 자세한 내용은 [LICENSE](LICENSE) 파일을 참고하세요.
