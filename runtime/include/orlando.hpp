@@ -5,15 +5,7 @@
 
 #pragma once
 
-#if defined(_WIN32) && defined(ORLANDO_DYNAMIC)
-#    if defined(ORLANDO_RUNTIME_EXPORTS)
-#        define ORLANDO_API __declspec(dllexport)
-#    else
-#        define ORLANDO_API __declspec(dllimport)
-#    endif
-#else
-#    define ORLANDO_API
-#endif
+#include "orlando/core.hpp"
 
 namespace orlando
 {
