@@ -1,0 +1,15 @@
+set(ORLANDO_PLATFORM_WINDOWS FALSE)
+set(ORLANDO_PLATFORM_LINUX FALSE)
+set(ORLANDO_PLATFORM_MACOS FALSE)
+
+if(WIN32)
+    set(ORLANDO_PLATFORM_WINDOWS TRUE)
+elseif(APPLE)
+    set(ORLANDO_PLATFORM_MACOS TRUE)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(ORLANDO_PLATFORM_LINUX TRUE)
+else()
+    message(WARNING "[orlando] Untested platform detected: ${CMAKE_SYSTEM_NAME}")
+endif()
+
+message(STATUS "[orlando] Detected Platform: ${CMAKE_SYSTEM_NAME}")
