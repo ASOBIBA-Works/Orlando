@@ -1,0 +1,47 @@
+name: Check Format
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: Check Format (clang-format)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Check code formatting (clang-format 23.1.0)
+        run: |
+          mapfile -t files < <(
+            for dir in runtime editor; do
+              if [ -d "$dir" ]; then
+                find "$dir" -type f \( -name '*.c' -o -name '*.cc' -o -name '*.cxx' -o -name '*.cpp' -o -name '*.h' -o -name '*.hh' -o -name '*.hpp' -o -name '*.hxx' \)
+              fi
+            done
+          )
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No C/C++ files found to check."
+            exit 0
+          fi
+          pipx run --spec clang-format==23.1.0 clang-format --version
+          pipx run --spec clang-format==23.1.0 clang-format --dry-run --Werror "${files[@]}"
