@@ -112,7 +112,7 @@
 - 값 비교가 필요한 형식은 `operator== = default;`를 우선 사용하고(`!=` 자동 합성), 순서 비교가 필요하면 `operator<=> = default;`를 사용한다.
 - 템플릿 매개변수를 선언할 때는 `class` 대신 `typename`을 사용하고, `T`, `E` 같은 단일 문자 대신 역할이 드러나는 `T` 접두사 + `PascalCase` 이름(예: `TElement`, `TKey`, `TValue`, `TSuccess`, `TFailure`)을 사용한다.
 - 템플릿 제약은 SFINAE(`std::enable_if`) 대신 C++20 `concept`과 `requires` 절을 우선 사용한다.
-- 직렬화·파일 포맷·GPU 버퍼 등 크기가 중요한 데이터는 `long`/`int` 대신 `<cstdint>`의 고정 너비 정수형(`std::int32_t`, `std::uint32_t` 등)을 명시한다.
+- 직렬화·파일 포맷·GPU 버퍼 등 크기가 중요한 데이터는 `long`/`int` 대신 `orlando/core/types.hpp`의 기본 타입 별칭(`Boolean`, `Int8`~`Int64`, `UInt8`~`UInt64`, `Float32`/`Float64` — `<stdfloat>` 우선)을 사용한다. (외부 라이브러리 경계 등 필요한 경우에만 표준 고정 너비 정수형을 직접 사용한다.)
 - `switch` 등의 도달 불가 분기는 컴파일러 확장 매크로 대신 C++23 `std::unreachable()`을 우선 사용한다.
 - `== true`, `== false` 같은 중복 불리언 비교 식과 미사용·간접 포함 헤더를 남기지 않는다.
 - C 스타일 캐스트 대신 `static_cast`, `reinterpret_cast`, `const_cast`를 명시적으로 사용한다.
@@ -120,7 +120,7 @@
 ### 오류와 불변식
 
 - `throw`와 `try-catch`를 사용하지 않는다.
-- 정상 실행 중에 발생할 수 있고 호출자가 대응할 수 있는 실패는 반환값으로 알린다. 값의 부재만 표현할 때는 출력 매개변수 대신 `std::optional<T>`를, 실패 원인까지 함께 전달해야 할 때는 `std::expected<T, E>`(또는 명시적 오류 코드/결과 구조체)를 우선 사용한다.
+- 정상 실행 중에 발생할 수 있고 호출자가 대응할 수 있는 실패는 반환값으로 알린다. 값의 부재만 표현할 때는 출력 매개변수 대신 `Optional<TValue>`를, 실패 원인까지 함께 전달해야 할 때는 `Result<TSuccess, TFailure>`와 `Failure<TFailure>`(또는 명시적 오류 코드/결과 구조체)를 우선 사용한다.
 - 컴파일 시점의 불변식은 검증 대상 상수나 형식 선언 바로 아래에서 `static_assert`로 검사한다. 실행 시점의 불변식 위반과 진행 불가 상태는 `ASSERT`와 원인 기록 후 `ABORT`를 우선 사용한다. 복구 가능한 실패를 단순히 `ASSERT`나 `ABORT`로 처리하지 않는다.
 - `ASSERT`, `static_assert`, `#error`, 로그 출력 메시지는 한국어로 작성한다.
 
