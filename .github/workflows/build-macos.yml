@@ -1,0 +1,59 @@
+name: Build macOS
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build (macOS)
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build (debug)
+        run: |
+          echo "::group::Configure (debug)"
+          cmake --preset debug
+          echo "::endgroup::"
+          cmake --build --preset debug --parallel
+
+      - name: Build (debug-static)
+        run: |
+          echo "::group::Configure (debug-static)"
+          cmake --preset debug-static
+          echo "::endgroup::"
+          cmake --build --preset debug-static --parallel
+
+      - name: Build (release)
+        run: |
+          echo "::group::Configure (release)"
+          cmake --preset release
+          echo "::endgroup::"
+          cmake --build --preset release --parallel
+
+      - name: Build (release-static)
+        run: |
+          echo "::group::Configure (release-static)"
+          cmake --preset release-static
+          echo "::endgroup::"
+          cmake --build --preset release-static --parallel
