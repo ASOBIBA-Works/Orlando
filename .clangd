@@ -1,0 +1,9 @@
+CompileFlags:
+  CompilationDatabase: out/clangd
+  Remove:
+    - -include
+    - -include-pch
+    - /Yc*
+    - /Yu*
+    - /Fp*
+    - /FI*
